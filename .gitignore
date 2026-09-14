@@ -24,3 +24,7 @@ node_modules/
 *.sqlite
 *.sqlite3
 .DS_Store
+#from sqllite that not needed to be updated
+db.sqlite
+db.sqlite-wal
+db.sqlite-shm

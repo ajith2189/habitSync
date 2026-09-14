@@ -1,0 +1,10 @@
+using { habitSync } from '../db/schema';
+
+service CatalogService {
+    entity Users        as projection on habitSync.User;
+    entity Habits       as projection on habitSync.Habit;
+    entity HabitMembers as projection on habitSync.HabitMember;
+    entity Invitations  as projection on habitSync.Invitation;
+    entity Completions  as projection on habitSync.Completion;
+}
+
