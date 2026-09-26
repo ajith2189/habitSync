@@ -5,7 +5,7 @@ using {managed} from '@sap/cds/common';
 entity User : managed {
     key ID    : UUID;
         name  : String;
-        email : String;
+        email : String @assert.unique;
 
 }
 entity Habit : managed {
