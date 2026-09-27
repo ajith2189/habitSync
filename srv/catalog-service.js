@@ -82,13 +82,128 @@ module.exports = class CatalogService extends cds.ApplicationService {
         return req.reject(409, "User is already a member of this habit");
       }
 
-      const members = await SELECT.from("habitSync.HabitMember")
-        .where({ habit_ID });
+      const members = await SELECT.from("habitSync.HabitMember").where({
+        habit_ID,
+      });
 
       if (members.length >= 2) {
         return req.reject(409, "A habit can have maximum 2 members");
       }
     });
+
+    // Validate invitation creation
+    this.before("CREATE", "Invitations", async (req) => {
+      const { habit_ID, token, status } = req.data;
+
+      if (!habit_ID) {
+        return req.reject(400, "Habit is required");
+      }
+
+      const habit = await SELECT.one
+        .from("habitSync.Habit")
+        .where({ ID: habit_ID });
+
+      if (!habit) {
+        return req.reject(404, "Habit not found");
+      }
+
+      if (!token) {
+        return req.reject(400, "Invitation token is required");
+      }
+
+      const existingInvitation = await SELECT.one
+        .from("habitSync.Invitation")
+        .where({ token });
+
+      if (existingInvitation) {
+        return req.reject(409, "Invitation token already exists");
+      }
+
+      req.data.status = status || "PENDING";
+      req.data.createdAt = new Date().toISOString();
+    });
+
+    // invitation handler
+
+    this.on("acceptInvitation", async (req) => {
+      const { token } = req.data;
+
+      if (!token) {
+        return req.reject(400, "Invitation token is required");
+      }
+
+      const invitation = await SELECT.one
+        .from("habitSync.Invitation")
+        .where({ token });
+
+      if (!invitation) {
+        return req.reject(404, "Invitation not found");
+      }
+
+      if (invitation.status !== "PENDING") {
+        return req.reject(409, "Invitation has already been used");
+      }
+
+      const createdAt = new Date(invitation.createdAt);
+      const now = new Date();
+
+      const ageInDays = (now - createdAt) / (1000 * 60 * 60 * 24);
+
+      if (ageInDays > 7) {
+        return req.reject(410, "Invitation has expired");
+      }
+
+      const username = req.user.id;
+
+      if (!username || username === "anonymous") {
+        return req.reject(
+          401,
+          "A logged-in user is required to accept an invitation",
+        );
+      }
+
+      const user = await SELECT.one
+        .from("habitSync.User")
+        .where({ email: `${username}@example.com` });
+
+      if (!user) {
+        return req.reject(400, "Application user not found");
+      }
+
+      const existingMember = await SELECT.one
+        .from("habitSync.HabitMember")
+        .where({
+          habit_ID: invitation.habit_ID,
+          user_ID: user.ID,
+        });
+
+      if (existingMember) {
+        return req.reject(409, "User is already a member of this habit");
+      }
+
+      const members = await SELECT.from("habitSync.HabitMember").where({
+        habit_ID: invitation.habit_ID,
+      });
+
+      if (members.length >= 2) {
+        return req.reject(409, "A habit can have maximum 2 members");
+      }
+
+      await INSERT.into("habitSync.HabitMember").entries({
+        habit_ID: invitation.habit_ID,
+        user_ID: user.ID,
+        joinedAt: new Date().toISOString(),
+      });
+
+      await UPDATE("habitSync.Invitation")
+        .set({ status: "ACCEPTED" })
+        .where({ ID: invitation.ID });
+
+      return "Invitation accepted successfully";
+    });
+
+
+    
 
     return super.init();
   }
