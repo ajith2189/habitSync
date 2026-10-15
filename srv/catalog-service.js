@@ -202,6 +202,26 @@ module.exports = class CatalogService extends cds.ApplicationService {
       return "Invitation accepted successfully";
     });
 
+// Habit completion logic
+this.on("habitCompletion", async (req) => {
+
+  const {habit_ID,user_ID} = req.data;
+
+  //checking the user has already completed the habit today
+  const date = new Date()
+
+  const completion = await SELECT.one
+        .from("habitSync.Completion")
+        .where({ habit_ID,user_ID,date });
+
+        if(!completion){
+          // create a new data
+        }
+
+        else {
+          //delete the current completion data
+        }
+})
 
     
 
