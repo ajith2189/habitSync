@@ -10,7 +10,7 @@
     "test": "jest --forceExit --detectOpenHandles",
     "test:frontend": "cd frontend && npm test",
     "test:all": "npm test && npm run test:frontend",
-    "build": "cd frontend && npm install && npm run build",
+    "build": "cd frontend && npm install && npm run build && cd .. && cds deploy --to sqlite",
     "start": "cds-serve"
   },
   "repository": {
