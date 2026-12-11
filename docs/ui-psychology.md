@@ -35,6 +35,7 @@ real apps vary, so treat each one as a hypothesis to watch, not a fact.
 | Check marks inside completed cells | **Accessibility** and clarity: state is not conveyed by colour alone | Check icon plus an accessible label such as "You: 7 of 66 days completed" | Colour-blind users would miss the chain |
 | Warm, specific copy ("Day 1. Starting is the hardest part") | **Implementation intentions**: tiny first actions lower the barrier to start | Day-one message | Vague praise ("Great job!") that does not change behaviour |
 | Archived habits live in a quiet, collapsed list that says "You completed 7 of 66 days" | **Identity protection** (labels like "failed" or "abandoned" threaten self-image and discourage returning) and **self-perception** (the effort you made stays on record) | Neutral word "Archived", effort summary, one-tap **Restore** | Hiding archived habits completely erases the evidence of effort and makes coming back feel like starting from zero |
+| Invite links show "Expires in 6 days" and can be revoked | **Transparency and control** (people trust and use features whose rules they can see) | Expiry text on every link, one-click Revoke | Hidden expiry makes a dead link feel like the app is broken; no revoke makes sharing feel risky |
 
 ## Known trade-offs
 

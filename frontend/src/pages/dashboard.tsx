@@ -173,7 +173,7 @@ export default function DashboardPage() {
         </header>
 
         {/* Content */}
-        <div className="px-6 pb-24 lg:px-10 lg:pb-10">
+        <div className="px-6 pb-28 lg:px-10 lg:pb-28">
           {/* Overall Progress */}
           {habits && habits.length > 0 && (
             <OverallProgressCard
