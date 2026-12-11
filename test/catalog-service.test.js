@@ -483,4 +483,101 @@ describe("CatalogService", () => {
       expect(after).to.have.length(0);
     });
   });
+
+  // ── 16. Habit duration and proof-of-completion integrity ──
+
+  describe("Habit duration and completion integrity", () => {
+    const base = "/odata/v4/catalog";
+    const status = (res) => res.response?.status || res.status;
+    let habitID;
+
+    beforeAll(async () => {
+      const hab = await POST(`${base}/Habits`, { name: "Duration Test" }, bob);
+      habitID = hab.data.ID;
+      await POST(
+        `${base}/HabitMembers`,
+        { habit_ID: habitID, user_ID: bobUserID },
+        bob,
+      );
+    });
+
+    it("defaults to a 21 day target starting today", async () => {
+      const res = await GET(`${base}/Habits(${habitID})`, bob);
+      expect(res.data.targetDays).to.equal(21);
+      expect(res.data.startDate).to.equal(require("../srv/lib/dates").today());
+    });
+
+    it("accepts a 66 day target", async () => {
+      const res = await POST(
+        `${base}/Habits`,
+        { name: "Automate", targetDays: 66 },
+        bob,
+      );
+      expect(res.data.targetDays).to.equal(66);
+    });
+
+    it("rejects targets below 21 or above 365 days", async () => {
+      for (const targetDays of [20, 1, 366]) {
+        const res = await POST(
+          `${base}/Habits`,
+          { name: "Bad target", targetDays },
+          bob,
+        ).catch((e) => e);
+        expect(status(res)).to.equal(400);
+      }
+    });
+
+    it("lets the owner extend the target", async () => {
+      await PATCH(`${base}/Habits(${habitID})`, { targetDays: 66 }, bob);
+      const res = await GET(`${base}/Habits(${habitID})`, bob);
+      expect(res.data.targetDays).to.equal(66);
+    });
+
+    it("ignores a client supplied start date on create", async () => {
+      const res = await POST(
+        `${base}/Habits`,
+        { name: "Backdated", startDate: "2020-01-01" },
+        bob,
+      );
+      expect(res.data.startDate).to.equal(require("../srv/lib/dates").today());
+    });
+
+    it("rejects changing the start date", async () => {
+      const res = await PATCH(
+        `${base}/Habits(${habitID})`,
+        { startDate: "2020-01-01" },
+        bob,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(403);
+    });
+
+    it("rejects transferring ownership", async () => {
+      const res = await PATCH(
+        `${base}/Habits(${habitID})`,
+        { owner_ID: aliceUserID },
+        bob,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(403);
+    });
+
+    it("rejects creating completions directly", async () => {
+      const res = await POST(
+        `${base}/Completions`,
+        { habit_ID: habitID, user_ID: bobUserID, date: "2020-01-01" },
+        bob,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(405);
+    });
+
+    it("rejects editing completions directly", async () => {
+      await POST(`${base}/habitCompletion`, { habit_ID: habitID }, bob);
+      const list = await GET(`${base}/Completions?$filter=habit_ID eq ${habitID}`, bob);
+      const res = await PATCH(
+        `${base}/Completions(${list.data.value[0].ID})`,
+        { date: "2020-01-01" },
+        bob,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(405);
+    });
+  });
 });

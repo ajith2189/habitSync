@@ -20,6 +20,8 @@ entity Habit : managed {
         name        : String(200)  @mandatory;
         description : String(1000);
         archived    : Boolean default false;
+        targetDays  : Integer default 21 @assert.range: [21, 365];
+        startDate   : Date;
 
         owner       : Association to User;
         members     : Composition of many HabitMember on members.habit = $self;

@@ -116,6 +116,7 @@ module.exports = class CatalogService extends cds.ApplicationService {
     this.before("CREATE", "Habits", async (req) => {
       const user = await getCurrentUser(req);
       req.data.owner_ID = user.ID;
+      req.data.startDate = getToday();
     });
 
     this.before("UPDATE", "Habits", async (req) => {
@@ -128,6 +129,12 @@ module.exports = class CatalogService extends cds.ApplicationService {
       }
       if (habit.owner_ID !== user.ID) {
         return req.reject(403, "Only the habit owner can modify this habit");
+      }
+      if (req.data.startDate !== undefined) {
+        return req.reject(403, "The start date cannot be changed");
+      }
+      if (req.data.owner_ID && req.data.owner_ID !== habit.owner_ID) {
+        return req.reject(403, "Habit ownership cannot be transferred");
       }
     });
 
@@ -240,6 +247,15 @@ module.exports = class CatalogService extends cds.ApplicationService {
         return req.reject(403, "Only the habit owner can delete invitations");
       }
     });
+
+    // ── Completions are written only by the habitCompletion action ──
+
+    this.before(["CREATE", "UPDATE"], "Completions", (req) =>
+      req.reject(
+        405,
+        "Completions can only be recorded through the habitCompletion action",
+      ),
+    );
 
     // ── Completion DELETE ──
 
