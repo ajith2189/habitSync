@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #F7F6FF;
+  --color-foreground: #151638;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #151638;
+  --color-primary: #6555F5;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F0EEFF;
+  --color-secondary-foreground: #555D98;
+  --color-muted: #F0EEFF;
+  --color-muted-foreground: #555D98;
+  --color-accent: #E9E7FF;
+  --color-accent-foreground: #151638;
+  --color-destructive: #E66A79;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: #E9E7FF;
+  --color-input: #D8D5F0;
+  --color-ring: #6555F5;
+  --color-success: #22B573;
+  --color-pending: #C9CBE0;
+  --color-purple-secondary: #8275FF;
+  --color-text-muted: #9298B9;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@keyframes progress-fill {
+  from { stroke-dashoffset: var(--progress-circumference); }
+  to { stroke-dashoffset: var(--progress-offset); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -2,38 +2,56 @@ namespace habitSync;
 
 using {managed} from '@sap/cds/common';
 
+type InvitationStatus : String enum {
+    PENDING;
+    ACCEPTED;
+    EXPIRED;
+    REVOKED;
+}
+
 entity User : managed {
     key ID    : UUID;
-        name  : String;
-        email : String @assert.unique;
-
+        name  : String(100)  @mandatory;
+        email : String(254)  @mandatory @assert.unique;
 }
-entity Habit : managed {
-    key ID : UUID;
-    name        : String;
-    description : String(1000);
-    archived    : Boolean default false;
 
-    owner : Association to User;
+entity Habit : managed {
+    key ID          : UUID;
+        name        : String(200)  @mandatory;
+        description : String(1000);
+        archived    : Boolean default false;
+
+        owner       : Association to User;
+        members     : Composition of many HabitMember on members.habit = $self;
+        invitations : Composition of many Invitation  on invitations.habit = $self;
+}
+
+@assert.unique: {
+    memberPerHabit: [habit, user]
 }
 entity HabitMember {
     key ID : UUID;
 
-    habit : Association to Habit;
-    user  : Association to User;
-
+    habit    : Association to Habit;
+    user     : Association to User;
     joinedAt : Timestamp;
+}
+
+@assert.unique: {
+    tokenUnique: [token]
 }
 entity Invitation {
     key ID : UUID;
 
-    habit  : Association to Habit;
-    token  : String;
-    status : String;
-
+    habit     : Association to Habit;
+    token     : String(36);
+    status    : InvitationStatus default 'PENDING';
     createdAt : Timestamp;
 }
 
+@assert.unique: {
+    onePerDay: [habit, user, date]
+}
 entity Completion {
     key ID : UUID;
 

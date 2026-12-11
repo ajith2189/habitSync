@@ -28,3 +28,10 @@ node_modules/
 db.sqlite
 db.sqlite-wal
 db.sqlite-shm
+db.sqlite.backup
+
+# React frontend build output
+frontend/dist/
+
+# Claude Code personal settings
+.claude/settings.local.json
