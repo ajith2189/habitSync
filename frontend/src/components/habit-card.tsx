@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Check,
   ChevronDown,
-  Copy,
   Link2,
   Settings as SettingsIcon,
 } from "lucide-react";
@@ -16,6 +15,7 @@ import {
 import CircularProgress from "./circular-progress";
 import HabitStatsPanel from "./habit-stats-panel";
 import HabitJourney from "./habit-journey";
+import InvitationList from "./invitation-list";
 import Avatar from "./avatar";
 import type { Habit, User } from "@/types/odata";
 
@@ -42,7 +42,6 @@ export default function HabitCard({
   const toggle = useToggleCompletion();
   const createInvitation = useCreateInvitation();
   const { data: invitations } = useHabitInvitations(expanded ? habit.ID : undefined);
-  const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
   const Icon = getHabitIcon(habit.name);
   const completedCount = participants.filter((p) => p.completedToday).length;
@@ -61,16 +60,7 @@ export default function HabitCard({
   const pendingInvitations =
     invitations?.filter((i) => i.status === "PENDING") ?? [];
 
-  const copyToken = async (token: string) => {
-    const url = `${window.location.origin}/invite/${token}`;
-    await navigator.clipboard.writeText(url);
-    setCopiedToken(token);
-    setTimeout(() => setCopiedToken(null), 2000);
-  };
-
-  const handleCreateInvite = async () => {
-    await createInvitation.mutateAsync(habit.ID);
-  };
+  const handleCreateInvite = () => createInvitation.mutate(habit.ID);
 
   return (
     <div
@@ -236,39 +226,9 @@ export default function HabitCard({
 
           {/* Invitation Link Section */}
           <div className="mt-5 pt-4 border-t border-border/60">
-            {pendingInvitations.length > 0 && (
-              <div className="space-y-2 mb-3">
-                {pendingInvitations.map((inv) => (
-                  <div
-                    key={inv.ID}
-                    className="flex items-center justify-between rounded-xl bg-background/60 px-4 py-2.5"
-                  >
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Link2 className="h-4 w-4" />
-                      <span className="font-mono text-xs">
-                        {inv.token.slice(0, 8)}...
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => copyToken(inv.token)}
-                      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent transition-colors"
-                    >
-                      {copiedToken === inv.token ? (
-                        <>
-                          <Check className="h-3 w-3" />
-                          Copied!
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" />
-                          Copy Link
-                        </>
-                      )}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="mb-3">
+              <InvitationList invitations={pendingInvitations} />
+            </div>
 
             <div className="flex items-center gap-3">
               {participants.length < 2 && (

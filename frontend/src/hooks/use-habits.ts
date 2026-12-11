@@ -251,6 +251,19 @@ export function useCreateInvitation() {
   });
 }
 
+export function useRevokeInvitation() {
+  const { api } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (invitationId: string) =>
+      api.patch(`/Invitations(${invitationId})`, { status: "REVOKED" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["invitations"] });
+    },
+  });
+}
+
 export function useHabitInvitations(habitId: string | undefined) {
   const { api, username } = useAuth();
   return useQuery({

@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Archive,
   Check,
-  Copy,
   Link2,
   Trash2,
   Users,
@@ -21,6 +20,7 @@ import {
 } from "@/hooks/use-habits";
 import { cn } from "@/lib/utils";
 import Avatar from "./avatar";
+import InvitationList from "./invitation-list";
 import type { Habit, HabitMember } from "@/types/odata";
 
 export default function HabitDetailDialog({
@@ -44,7 +44,6 @@ export default function HabitDetailDialog({
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(habit.name);
   const [description, setDescription] = useState(habit.description ?? "");
-  const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmMemberId, setConfirmMemberId] = useState<string | null>(null);
 
@@ -79,16 +78,7 @@ export default function HabitDetailDialog({
     onClose();
   };
 
-  const handleCreateInvitation = async () => {
-    await createInvitation.mutateAsync(habit.ID);
-  };
-
-  const copyToken = async (token: string) => {
-    const url = `${window.location.origin}/invite/${token}`;
-    await navigator.clipboard.writeText(url);
-    setCopiedToken(token);
-    setTimeout(() => setCopiedToken(null), 2000);
-  };
+  const handleCreateInvitation = () => createInvitation.mutate(habit.ID);
 
   const canRemove = (m: HabitMember) =>
     m.user_ID !== habit.owner_ID &&
@@ -260,36 +250,9 @@ export default function HabitDetailDialog({
               Invitations
             </div>
 
-            {pendingInvitations.length > 0 && (
-              <div className="mb-3 space-y-2">
-                {pendingInvitations.map((inv) => (
-                  <div
-                    key={inv.ID}
-                    className="flex items-center justify-between rounded-xl bg-background/60 px-4 py-2.5"
-                  >
-                    <span className="truncate text-xs font-mono text-muted-foreground">
-                      {inv.token.slice(0, 8)}...
-                    </span>
-                    <button
-                      onClick={() => copyToken(inv.token)}
-                      className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-accent transition-colors"
-                    >
-                      {copiedToken === inv.token ? (
-                        <>
-                          <Check className="h-3 w-3" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" />
-                          Copy link
-                        </>
-                      )}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="mb-3">
+              <InvitationList invitations={pendingInvitations} />
+            </div>
 
             {members && members.length < 2 && (
               <button
