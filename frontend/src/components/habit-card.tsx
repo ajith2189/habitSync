@@ -15,6 +15,7 @@ import {
 } from "@/hooks/use-habits";
 import CircularProgress from "./circular-progress";
 import HabitStatsPanel from "./habit-stats-panel";
+import HabitJourney from "./habit-journey";
 import Avatar from "./avatar";
 import type { Habit, User } from "@/types/odata";
 
@@ -173,6 +174,8 @@ export default function HabitCard({
           </button>
         </div>
       </div>
+
+      <HabitJourney habit={habit} participants={participants} />
 
       {/* Expanded Content */}
       <div

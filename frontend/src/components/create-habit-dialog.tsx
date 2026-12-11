@@ -3,6 +3,11 @@ import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCreateHabit, useCurrentUser, useAddMember } from "@/hooks/use-habits";
 import { getHabitIcon } from "@/lib/icons";
+import DurationPicker, {
+  isValidTargetDays,
+  resolveTargetDays,
+  type DurationChoice,
+} from "./duration-picker";
 import {
   Dumbbell,
   BookOpen,
@@ -35,19 +40,25 @@ export default function CreateHabitDialog({
 }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [duration, setDuration] = useState<DurationChoice>("formation");
+  const [customDays, setCustomDays] = useState("");
   const createHabit = useCreateHabit();
   const addMember = useAddMember();
   const { data: user } = useCurrentUser();
 
   const PreviewIcon = name.trim() ? getHabitIcon(name) : Target;
 
+  const targetDays = resolveTargetDays(duration, customDays);
+  const durationValid = isValidTargetDays(targetDays);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !user) return;
+    if (!name.trim() || !user || !durationValid) return;
 
     const habit = await createHabit.mutateAsync({
       name: name.trim(),
       description: description.trim() || undefined,
+      targetDays,
     });
 
     await addMember.mutateAsync({
@@ -57,6 +68,8 @@ export default function CreateHabitDialog({
 
     setName("");
     setDescription("");
+    setDuration("formation");
+    setCustomDays("");
     onClose();
   };
 
@@ -157,6 +170,13 @@ export default function CreateHabitDialog({
             />
           </div>
 
+          <DurationPicker
+            choice={duration}
+            customDays={customDays}
+            onChoiceChange={setDuration}
+            onCustomDaysChange={setCustomDays}
+          />
+
           {error && (
             <p className="text-sm text-destructive">{error.message}</p>
           )}
@@ -171,7 +191,7 @@ export default function CreateHabitDialog({
             </button>
             <button
               type="submit"
-              disabled={isPending || !name.trim()}
+              disabled={isPending || !name.trim() || !durationValid}
               className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />

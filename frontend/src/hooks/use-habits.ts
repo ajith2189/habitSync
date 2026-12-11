@@ -82,6 +82,20 @@ export function useAllTodayCompletions() {
   });
 }
 
+export function useCompletionHistory() {
+  const { api, username } = useAuth();
+  return useQuery({
+    queryKey: ["completionHistory", username],
+    queryFn: () =>
+      api.get<ODataResponse<Completion>>(
+        "/Completions?$select=habit_ID,user_ID,date",
+      ),
+    enabled: !!username,
+    refetchInterval: PARTNER_REFRESH_MS,
+    select: (data) => data.value,
+  });
+}
+
 export function useAllMembers() {
   const { api, username } = useAuth();
   return useQuery({
@@ -122,6 +136,7 @@ export function useToggleCompletion() {
       queryClient.invalidateQueries({ queryKey: ["habitStats"] });
       queryClient.invalidateQueries({ queryKey: ["completions"] });
       queryClient.invalidateQueries({ queryKey: ["allCompletions"] });
+      queryClient.invalidateQueries({ queryKey: ["completionHistory"] });
       queryClient.invalidateQueries({ queryKey: ["weekCompletions"] });
     },
   });
@@ -132,7 +147,11 @@ export function useCreateHabit() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: { name: string; description?: string }) =>
+    mutationFn: (data: {
+      name: string;
+      description?: string;
+      targetDays?: number;
+    }) =>
       api.post<Habit>("/Habits", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["habits"] });
@@ -150,7 +169,9 @@ export function useUpdateHabit() {
       data,
     }: {
       id: string;
-      data: Partial<Pick<Habit, "name" | "description" | "archived">>;
+      data: Partial<
+        Pick<Habit, "name" | "description" | "archived" | "targetDays">
+      >;
     }) => api.patch<Habit>(`/Habits(${id})`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["habits"] });
@@ -168,6 +189,7 @@ export function useDeleteHabit() {
       queryClient.invalidateQueries({ queryKey: ["habits"] });
       queryClient.invalidateQueries({ queryKey: ["habitStats"] });
       queryClient.invalidateQueries({ queryKey: ["completions"] });
+      queryClient.invalidateQueries({ queryKey: ["completionHistory"] });
       queryClient.invalidateQueries({ queryKey: ["allCompletions"] });
       queryClient.invalidateQueries({ queryKey: ["allMembers"] });
     },
@@ -186,6 +208,7 @@ export function useRemoveMember() {
       queryClient.invalidateQueries({ queryKey: ["habitMembers"] });
       queryClient.invalidateQueries({ queryKey: ["allMembers"] });
       queryClient.invalidateQueries({ queryKey: ["habitStats"] });
+      queryClient.invalidateQueries({ queryKey: ["completionHistory"] });
       queryClient.invalidateQueries({ queryKey: ["allCompletions"] });
     },
   });

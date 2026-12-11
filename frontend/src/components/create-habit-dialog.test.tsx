@@ -3,6 +3,8 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import CreateHabitDialog from "./create-habit-dialog";
 import { renderWithProviders, loginAs } from "@/test/helpers";
+import { server } from "@/test/mocks/server";
+import { http, HttpResponse } from "msw";
 
 describe("CreateHabitDialog", () => {
   it("renders nothing when closed", () => {
@@ -93,6 +95,77 @@ describe("CreateHabitDialog", () => {
 
     await waitFor(() => {
       expect(onClose).toHaveBeenCalled();
+    });
+  });
+
+  describe("challenge length", () => {
+    const API = "/odata/v4/catalog";
+
+    function captureCreatedHabit() {
+      const captured: { body: Record<string, unknown> | null } = { body: null };
+      server.use(
+        http.post(`${API}/Habits`, async ({ request }) => {
+          captured.body = (await request.json()) as Record<string, unknown>;
+          return HttpResponse.json({ ID: "habit-new", ...captured.body });
+        }),
+      );
+      return captured;
+    }
+
+    it("defaults to the 21 day challenge", async () => {
+      loginAs("bob");
+      const captured = captureCreatedHabit();
+      renderWithProviders(<CreateHabitDialog open={true} onClose={vi.fn()} />);
+      const user = userEvent.setup();
+
+      expect(screen.getByRole("radio", { name: /21 days/i })).toBeChecked();
+      await user.type(screen.getByLabelText(/habit name/i), "Stretch");
+      await user.click(screen.getByRole("button", { name: /create habit/i }));
+
+      await waitFor(() => expect(captured.body?.targetDays).toBe(21));
+    });
+
+    it("creates a 66 day challenge when selected", async () => {
+      loginAs("bob");
+      const captured = captureCreatedHabit();
+      renderWithProviders(<CreateHabitDialog open={true} onClose={vi.fn()} />);
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole("radio", { name: /66 days/i }));
+      await user.type(screen.getByLabelText(/habit name/i), "Stretch");
+      await user.click(screen.getByRole("button", { name: /create habit/i }));
+
+      await waitFor(() => expect(captured.body?.targetDays).toBe(66));
+    });
+
+    it("accepts a valid custom length", async () => {
+      loginAs("bob");
+      const captured = captureCreatedHabit();
+      renderWithProviders(<CreateHabitDialog open={true} onClose={vi.fn()} />);
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole("radio", { name: /custom/i }));
+      await user.type(screen.getByLabelText(/number of days/i), "30");
+      await user.type(screen.getByLabelText(/habit name/i), "Stretch");
+      await user.click(screen.getByRole("button", { name: /create habit/i }));
+
+      await waitFor(() => expect(captured.body?.targetDays).toBe(30));
+    });
+
+    it("blocks a custom length below the 21 day minimum", async () => {
+      loginAs("bob");
+      renderWithProviders(<CreateHabitDialog open={true} onClose={vi.fn()} />);
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole("radio", { name: /custom/i }));
+      await user.type(screen.getByLabelText(/number of days/i), "10");
+      await user.type(screen.getByLabelText(/habit name/i), "Stretch");
+
+      expect(screen.getByRole("button", { name: /create habit/i })).toBeDisabled();
+      expect(screen.getByLabelText(/number of days/i)).toHaveAttribute(
+        "aria-invalid",
+        "true",
+      );
     });
   });
 });
