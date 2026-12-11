@@ -34,6 +34,13 @@ real apps vary, so treat each one as a hypothesis to watch, not a fact.
 | Finishing 21 days offers "Extend to 66" | **Commitment escalation after success** (people who just succeeded are most open to a bigger goal) | Celebration card with a single button for the owner | Auto-extending would remove choice, so the owner decides |
 | Check marks inside completed cells | **Accessibility** and clarity: state is not conveyed by colour alone | Check icon plus an accessible label such as "You: 7 of 66 days completed" | Colour-blind users would miss the chain |
 | Warm, specific copy ("Day 1. Starting is the hardest part") | **Implementation intentions**: tiny first actions lower the barrier to start | Day-one message | Vague praise ("Great job!") that does not change behaviour |
+| Archived habits live in a quiet, collapsed list that says "You completed 7 of 66 days" | **Identity protection** (labels like "failed" or "abandoned" threaten self-image and discourage returning) and **self-perception** (the effort you made stays on record) | Neutral word "Archived", effort summary, one-tap **Restore** | Hiding archived habits completely erases the evidence of effort and makes coming back feel like starting from zero |
+
+## Known trade-offs
+
+- Archiving does not pause the clock: a restored habit keeps its original start
+  date, so days spent archived show as gaps. A true "pause" would need a schema
+  change (for example, paused days) and is not built yet.
 
 ## Rules for future UI work
 

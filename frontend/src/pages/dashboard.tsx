@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { LogOut, ChevronRight } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth-context";
 import {
   useAllMembers,
   useAllTodayCompletions,
   useCurrentUser,
+  useArchivedHabits,
   useHabits,
   useUsers,
   useWeeklyUserCompletions,
@@ -16,6 +17,7 @@ import HabitCard from "@/components/habit-card";
 import CreateHabitDialog from "@/components/create-habit-dialog";
 import HabitDetailDialog from "@/components/habit-detail-dialog";
 import ShareHabitModal from "@/components/share-habit-modal";
+import ArchivedHabits from "@/components/archived-habits";
 import FloatingActionButton from "@/components/floating-action-button";
 import Avatar from "@/components/avatar";
 import { getWeekProgress } from "@/lib/dates";
@@ -34,6 +36,7 @@ export default function DashboardPage() {
 
   const { data: currentUser } = useCurrentUser();
   const { data: habits, isLoading, error } = useHabits();
+  const { data: archivedHabits } = useArchivedHabits();
   const { data: allMembers } = useAllMembers();
   const { data: allTodayCompletions } = useAllTodayCompletions();
   const { data: users } = useUsers();
@@ -186,12 +189,6 @@ export default function DashboardPage() {
               <h2 className="text-xl font-semibold tracking-tight text-foreground lg:text-2xl">
                 Your Shared Habits
               </h2>
-              {habits && habits.length > 3 && (
-                <button className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-                  View All
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              )}
             </div>
 
             {isLoading && (
@@ -256,6 +253,11 @@ export default function DashboardPage() {
                 })}
               </div>
             )}
+
+            <ArchivedHabits
+              habits={archivedHabits ?? []}
+              currentUserId={currentUser?.ID}
+            />
           </section>
         </div>
       </main>

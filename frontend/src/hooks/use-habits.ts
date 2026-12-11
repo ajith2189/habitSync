@@ -37,6 +37,17 @@ export function useHabits() {
   });
 }
 
+export function useArchivedHabits() {
+  const { api, username } = useAuth();
+  return useQuery({
+    queryKey: ["habits", username],
+    queryFn: () => api.get<ODataResponse<Habit>>("/Habits"),
+    enabled: !!username,
+    refetchInterval: PARTNER_REFRESH_MS,
+    select: (data) => data.value.filter((h) => h.archived),
+  });
+}
+
 export function useHabitStats(habitId: string) {
   const { api, username } = useAuth();
   return useQuery({
