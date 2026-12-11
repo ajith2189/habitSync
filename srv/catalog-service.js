@@ -232,6 +232,35 @@ module.exports = class CatalogService extends cds.ApplicationService {
       req.data.createdAt = new Date().toISOString();
     });
 
+    this.before("UPDATE", "Invitations", async (req) => {
+      const user = await getCurrentUser(req);
+      const invitation = await SELECT.one
+        .from("habitSync.Invitation")
+        .where({ ID: req.data.ID });
+      if (!invitation) {
+        return req.reject(404, "Invitation not found");
+      }
+      const habit = await SELECT.one
+        .from("habitSync.Habit")
+        .where({ ID: invitation.habit_ID });
+      if (!habit || habit.owner_ID !== user.ID) {
+        return req.reject(403, "Only the habit owner can modify invitations");
+      }
+      const forbidden = Object.keys(req.data).filter(
+        (key) => !["ID", "status"].includes(key),
+      );
+      if (forbidden.length > 0 || req.data.status !== "REVOKED") {
+        return req.reject(400, "Invitations can only be revoked");
+      }
+      if (invitation.status !== "PENDING") {
+        return req.reject(409, "Only pending invitations can be revoked");
+      }
+    });
+
+    this.before("UPDATE", "HabitMembers", (req) =>
+      req.reject(405, "Memberships cannot be modified"),
+    );
+
     this.before("DELETE", "Invitations", async (req) => {
       const user = await getCurrentUser(req);
       const invitation = await SELECT.one
@@ -287,6 +316,10 @@ module.exports = class CatalogService extends cds.ApplicationService {
 
       if (!invitation) {
         return req.reject(404, "Invitation not found");
+      }
+
+      if (invitation.status === "REVOKED") {
+        return req.reject(410, "Invitation has been revoked");
       }
 
       if (invitation.status !== "PENDING") {

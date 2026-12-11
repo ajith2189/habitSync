@@ -580,4 +580,92 @@ describe("CatalogService", () => {
       expect(status(res)).to.equal(405);
     });
   });
+
+  // ── 17. Invitation management and membership integrity ──
+
+  describe("Invitation revocation", () => {
+    const base = "/odata/v4/catalog";
+    const status = (res) => res.response?.status || res.status;
+    let habitID, invitationID, token, membershipID;
+
+    beforeAll(async () => {
+      const hab = await POST(`${base}/Habits`, { name: "Revoke Test" }, bob);
+      habitID = hab.data.ID;
+      const mem = await POST(
+        `${base}/HabitMembers`,
+        { habit_ID: habitID, user_ID: bobUserID },
+        bob,
+      );
+      membershipID = mem.data.ID;
+      const inv = await POST(`${base}/Invitations`, { habit_ID: habitID }, bob);
+      invitationID = inv.data.ID;
+      token = inv.data.token;
+    });
+
+    it("rejects a non-owner revoking an invitation", async () => {
+      const res = await PATCH(
+        `${base}/Invitations(${invitationID})`,
+        { status: "REVOKED" },
+        alice,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(403);
+    });
+
+    it("rejects changing anything but the status", async () => {
+      for (const body of [
+        { token: "forged-token" },
+        { habit_ID: habitID, status: "REVOKED" },
+        { createdAt: "2099-01-01T00:00:00Z", status: "REVOKED" },
+      ]) {
+        const res = await PATCH(
+          `${base}/Invitations(${invitationID})`,
+          body,
+          bob,
+        ).catch((e) => e);
+        expect(status(res)).to.equal(400);
+      }
+    });
+
+    it("rejects setting any status other than REVOKED", async () => {
+      const res = await PATCH(
+        `${base}/Invitations(${invitationID})`,
+        { status: "ACCEPTED" },
+        bob,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(400);
+    });
+
+    it("lets the owner revoke, after which the link stops working", async () => {
+      await PATCH(
+        `${base}/Invitations(${invitationID})`,
+        { status: "REVOKED" },
+        bob,
+      );
+      const res = await POST(
+        `${base}/acceptInvitation`,
+        { token },
+        alice,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(410);
+      expect(res.response.data.error.message).to.match(/revoked/i);
+    });
+
+    it("rejects revoking an invitation twice", async () => {
+      const res = await PATCH(
+        `${base}/Invitations(${invitationID})`,
+        { status: "REVOKED" },
+        bob,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(409);
+    });
+
+    it("makes memberships immutable", async () => {
+      const res = await PATCH(
+        `${base}/HabitMembers(${membershipID})`,
+        { joinedAt: "2000-01-01T00:00:00Z" },
+        bob,
+      ).catch((e) => e);
+      expect(status(res)).to.equal(405);
+    });
+  });
 });
