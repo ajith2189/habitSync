@@ -150,6 +150,25 @@ describe("HabitCard", () => {
     expect(screen.getByText("0 of 2 completed")).toBeInTheDocument();
   });
 
+  it("shows the user's streak stats once expanded", async () => {
+    loginAs("bob");
+    renderWithProviders(
+      <HabitCard
+        habit={habit}
+        participants={participants}
+        currentUserCompleted={false}
+        onOpenDetail={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+
+    expect(screen.queryByText("Your stats")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /expand/i }));
+
+    expect(await screen.findByText("Current streak")).toBeInTheDocument();
+    expect(screen.getByText("3 days")).toBeInTheDocument();
+  });
+
   it("renders without description when null", () => {
     loginAs("bob");
     const noDescHabit = { ...habit, description: null };

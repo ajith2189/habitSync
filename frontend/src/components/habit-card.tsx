@@ -14,6 +14,7 @@ import {
   useToggleCompletion,
 } from "@/hooks/use-habits";
 import CircularProgress from "./circular-progress";
+import HabitStatsPanel from "./habit-stats-panel";
 import Avatar from "./avatar";
 import type { Habit, User } from "@/types/odata";
 
@@ -177,7 +178,7 @@ export default function HabitCard({
       <div
         className={cn(
           "overflow-hidden transition-all duration-300 ease-out",
-          expanded ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0 pointer-events-none",
+          expanded ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0 pointer-events-none",
         )}
       >
         <div className="border-t border-border/60 px-5 py-5 lg:px-6">
@@ -227,6 +228,8 @@ export default function HabitCard({
           <p className="mt-3 text-[13px] text-text-muted">
             {completedCount} of {totalCount} completed
           </p>
+
+          {expanded && <HabitStatsPanel habitId={habit.ID} />}
 
           {/* Invitation Link Section */}
           <div className="mt-5 pt-4 border-t border-border/60">
