@@ -1,0 +1,45 @@
+# UI design: the psychology behind the decisions
+
+Every important UI decision in HabitSync should be justified here before it
+ships. Add a row when you add a feature. These are design rationales drawn
+from well-known behavioural research. They are not guarantees: effect sizes in
+real apps vary, so treat each one as a hypothesis to watch, not a fact.
+
+## Where 21 and 66 days come from
+
+- **66 days** comes from Lally et al. (2009, *European Journal of Social
+  Psychology*). Participants took a median of 66 days for a new behaviour to
+  feel automatic, with a wide range (18 to 254 days). It is an average, not a
+  deadline.
+- **21 days** is a popular belief that traces back to a 1960 plastic-surgeon
+  anecdote (Maxwell Maltz), not to a controlled study. We use it for what it
+  is good at: a short, achievable first milestone.
+- So the product framing is: **21 days to build the habit, 66 days to make it
+  automatic.** 21 is the default and the minimum; 66 is one click away.
+
+## Decisions
+
+| Decision | Principle | How it shows in the UI | Risk we guard against |
+|---|---|---|---|
+| 21 days preselected, only three choices | **Default effect** and **choice overload** (people accept sensible defaults; fewer options mean less decision fatigue) | Create dialog: 21 / 66 / Custom, 21 preselected | A custom option below 21 would let people pick goals too small to matter, so the minimum is enforced |
+| "Day 10 of 66" plus a progress bar | **Goal-gradient effect** (effort rises as the finish line gets closer) | Counter and bar at the top of every card | A bar based on elapsed time rewards waiting, so it fills with **completed** days instead |
+| Every day is a visible cell in a chain | **Self-perception** (we infer who we are from evidence of what we did) and **"don't break the chain"** | Grid of days per person, always visible on the dashboard | Hiding history behind a click makes the evidence easy to ignore |
+| Completions cannot be backdated or typed in | **Credibility of evidence** | The chain is trustworthy because only the check-in action writes it, stamped with today's date by the server | If proof can be faked, it stops motivating |
+| Missed days are neutral grey, never red | **What-the-hell effect** (one visible failure triggers "I've already blown it") | Missed cells are a quiet grey gap | Red or a broken-streak banner invites abandonment |
+| "Never miss twice" message after one missed day | **Recovery framing**: a single miss is normal, a second in a row starts a new pattern (a coaching heuristic, not a lab result) | Amber message on the card | Guilt messaging, so the copy stays forward-looking |
+| "Your 6-day streak is on the line" | **Loss aversion** (losses weigh more than equal gains) | Shown only when a streak exists and today is not done | Overuse becomes anxiety, so it is shown once per card and only when true |
+| Partner's chain sits directly under yours | **Social accountability** and commitment to a person | One row per member, "You" first | Unhealthy comparison, so rows show effort (days done), never a score or rank |
+| "Alice already checked in. Your turn." | **Social proof** | Nudge text when the partner has finished and you have not | Pressure, so the wording invites rather than demands |
+| Day 21 cell is a circle, others are rounded squares | **Visible milestones** make a long goal feel like several short ones | Round cell marks the 21 and 66 day milestones | Colour alone is not accessible, so milestones use shape |
+| Finishing 21 days offers "Extend to 66" | **Commitment escalation after success** (people who just succeeded are most open to a bigger goal) | Celebration card with a single button for the owner | Auto-extending would remove choice, so the owner decides |
+| Check marks inside completed cells | **Accessibility** and clarity: state is not conveyed by colour alone | Check icon plus an accessible label such as "You: 7 of 66 days completed" | Colour-blind users would miss the chain |
+| Warm, specific copy ("Day 1. Starting is the hardest part") | **Implementation intentions**: tiny first actions lower the barrier to start | Day-one message | Vague praise ("Great job!") that does not change behaviour |
+
+## Rules for future UI work
+
+1. Prefer showing **evidence of effort** over scores or rankings.
+2. Never use red or shame for a missed day. Use neutral colour and a path back.
+3. Anything that creates urgency (streak at risk) must be true and shown sparingly.
+4. Keep rewards tied to **actions**, not elapsed time.
+5. Never convey state by colour alone.
+6. Keep partner visibility symmetrical: both people see the same information.

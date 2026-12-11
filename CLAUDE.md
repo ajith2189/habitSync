@@ -40,6 +40,9 @@ docs/                    → Project documentation (mostly empty placeholders)
 - **Max 2 members per habit** — enforced in both `CREATE HabitMembers` and `acceptInvitation`.
 - **Invitation expiry** — 7 days from `createdAt`.
 - **Completion toggle** — `habitCompletion` creates or deletes (not idempotent create).
+- **Habit duration** — `targetDays` (default 21, range 21-365; 66 = automaticity). `startDate` is set by the server on create and cannot be changed. Owner may extend `targetDays`.
+- **Completions are write-protected** — direct CREATE/UPDATE on `Completions` is rejected (405); only `habitCompletion` records them, always for today and the caller, so the history is trustworthy proof.
+- **UI rationale** — every important UI decision is justified in `docs/ui-psychology.md`; add a row when adding a feature.
 - **Ownership** — Only habit owner can update a habit (checked in `before UPDATE Habits`).
 
 ## Authentication
