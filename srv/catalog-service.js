@@ -141,6 +141,8 @@ module.exports = class CatalogService extends cds.ApplicationService {
       if (habit.owner_ID !== user.ID) {
         return req.reject(403, "Only the habit owner can delete this habit");
       }
+
+      await DELETE.from("habitSync.Completion").where({ habit_ID: habit.ID });
     });
 
     // ── HabitMember CRUD ──

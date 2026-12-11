@@ -452,4 +452,35 @@ describe("CatalogService", () => {
       expect(found).to.be.undefined;
     });
   });
+
+  // ── 15. Habit deletion cleanup ──
+
+  describe("Habit deletion cleanup", () => {
+    it("removes the habit's completions when the habit is deleted", async () => {
+      const hab = await POST(
+        "/odata/v4/catalog/Habits",
+        { name: "Cleanup Test" },
+        bob,
+      );
+      const habitID = hab.data.ID;
+      await POST(
+        "/odata/v4/catalog/HabitMembers",
+        { habit_ID: habitID, user_ID: bobUserID },
+        bob,
+      );
+      await POST("/odata/v4/catalog/habitCompletion", { habit_ID: habitID }, bob);
+
+      const before = await cds.db.run(
+        SELECT.from("habitSync.Completion").where({ habit_ID: habitID }),
+      );
+      expect(before).to.have.length(1);
+
+      await DELETE(`/odata/v4/catalog/Habits(${habitID})`, bob);
+
+      const after = await cds.db.run(
+        SELECT.from("habitSync.Completion").where({ habit_ID: habitID }),
+      );
+      expect(after).to.have.length(0);
+    });
+  });
 });
