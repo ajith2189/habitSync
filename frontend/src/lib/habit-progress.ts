@@ -3,6 +3,20 @@ import type { Habit } from "@/types/odata";
 
 export const FORMATION_DAYS = 21;
 export const AUTOMATION_DAYS = 66;
+export const MIN_TARGET_DAYS = FORMATION_DAYS;
+export const MAX_TARGET_DAYS = 365;
+
+export type DurationChoice = "formation" | "automation" | "custom";
+
+export function resolveTargetDays(choice: DurationChoice, custom: string): number {
+  if (choice === "formation") return FORMATION_DAYS;
+  if (choice === "automation") return AUTOMATION_DAYS;
+  return Number(custom);
+}
+
+export function isValidTargetDays(days: number): boolean {
+  return Number.isInteger(days) && days >= MIN_TARGET_DAYS && days <= MAX_TARGET_DAYS;
+}
 
 export type DayState = "done" | "missed" | "today" | "today-done" | "future";
 

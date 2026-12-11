@@ -1,26 +1,18 @@
 import { cn } from "@/lib/utils";
-import { AUTOMATION_DAYS, FORMATION_DAYS } from "@/lib/habit-progress";
-
-export type DurationChoice = "formation" | "automation" | "custom";
-
-export const MIN_TARGET_DAYS = FORMATION_DAYS;
-export const MAX_TARGET_DAYS = 365;
+import {
+  AUTOMATION_DAYS,
+  FORMATION_DAYS,
+  MAX_TARGET_DAYS,
+  MIN_TARGET_DAYS,
+  isValidTargetDays,
+  type DurationChoice,
+} from "@/lib/habit-progress";
 
 const OPTIONS: { value: DurationChoice; title: string; hint: string }[] = [
   { value: "formation", title: `${FORMATION_DAYS} days`, hint: "Build the habit" },
   { value: "automation", title: `${AUTOMATION_DAYS} days`, hint: "Make it automatic" },
   { value: "custom", title: "Custom", hint: "Your own deadline" },
 ];
-
-export function resolveTargetDays(choice: DurationChoice, custom: string): number {
-  if (choice === "formation") return FORMATION_DAYS;
-  if (choice === "automation") return AUTOMATION_DAYS;
-  return Number(custom);
-}
-
-export function isValidTargetDays(days: number): boolean {
-  return Number.isInteger(days) && days >= MIN_TARGET_DAYS && days <= MAX_TARGET_DAYS;
-}
 
 interface DurationPickerProps {
   choice: DurationChoice;

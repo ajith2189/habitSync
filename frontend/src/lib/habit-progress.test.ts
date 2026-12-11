@@ -6,6 +6,8 @@ import {
   getNudge,
   getStartDate,
   getTargetDays,
+  isValidTargetDays,
+  resolveTargetDays,
 } from "./habit-progress";
 
 const set = (...dates: string[]) => new Set(dates);
@@ -138,5 +140,28 @@ describe("getNudge", () => {
   it("does not shame a missed day before the habit started", () => {
     const nudge = getNudge({ startDate: "2026-12-11", today: "2026-12-11", completed: set() });
     expect(nudge.tone).toBe("neutral");
+  });
+});
+
+describe("target day selection", () => {
+  it("maps presets to 21 and 66 days", () => {
+    expect(resolveTargetDays("formation", "")).toBe(21);
+    expect(resolveTargetDays("automation", "")).toBe(66);
+  });
+
+  it("uses the typed value for a custom length", () => {
+    expect(resolveTargetDays("custom", "40")).toBe(40);
+  });
+
+  it.each([
+    [21, true],
+    [66, true],
+    [365, true],
+    [20, false],
+    [366, false],
+    [30.5, false],
+    [Number.NaN, false],
+  ])("validates %s as %s", (days, valid) => {
+    expect(isValidTargetDays(days)).toBe(valid);
   });
 });

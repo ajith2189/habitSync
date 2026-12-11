@@ -3,11 +3,12 @@ import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCreateHabit, useCurrentUser, useAddMember } from "@/hooks/use-habits";
 import { getHabitIcon } from "@/lib/icons";
-import DurationPicker, {
+import {
   isValidTargetDays,
   resolveTargetDays,
   type DurationChoice,
-} from "./duration-picker";
+} from "@/lib/habit-progress";
+import DurationPicker from "./duration-picker";
 import {
   Dumbbell,
   BookOpen,
