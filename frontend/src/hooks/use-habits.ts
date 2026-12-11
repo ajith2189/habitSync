@@ -10,6 +10,8 @@ import type {
   User,
 } from "@/types/odata";
 
+export const PARTNER_REFRESH_MS = 15_000;
+
 export function useCurrentUser() {
   const { api, username } = useAuth();
   return useQuery({
@@ -29,6 +31,7 @@ export function useHabits() {
     queryKey: ["habits", username],
     queryFn: () => api.get<ODataResponse<Habit>>("/Habits"),
     enabled: !!username,
+    refetchInterval: PARTNER_REFRESH_MS,
     select: (data) => data.value.filter((h) => !h.archived),
   });
 }
@@ -82,6 +85,7 @@ export function useAllTodayCompletions() {
         `/Completions?$filter=date eq ${today}`,
       ),
     enabled: !!username,
+    refetchInterval: PARTNER_REFRESH_MS,
     select: (data) => data.value,
   });
 }
@@ -92,6 +96,7 @@ export function useAllMembers() {
     queryKey: ["allMembers", username],
     queryFn: () => api.get<ODataResponse<HabitMember>>("/HabitMembers"),
     enabled: !!username,
+    refetchInterval: PARTNER_REFRESH_MS,
     select: (data) => data.value,
   });
 }
@@ -262,6 +267,7 @@ export function useUsers() {
     queryKey: ["users", username],
     queryFn: () => api.get<ODataResponse<User>>("/Users"),
     enabled: !!username,
+    refetchInterval: PARTNER_REFRESH_MS,
     select: (data) => data.value,
   });
 }
