@@ -32,3 +32,16 @@ export function getWeekProgress(now: Date = new Date()): WeekProgress {
     daysElapsed,
   };
 }
+
+function toUTC(date: string): number {
+  const [year, month, day] = date.split("-").map(Number);
+  return Date.UTC(year, month - 1, day);
+}
+
+export function addDays(date: string, days: number): string {
+  return new Date(toUTC(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toUTC(to) - toUTC(from)) / 86_400_000);
+}

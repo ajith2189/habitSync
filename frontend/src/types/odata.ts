@@ -15,6 +15,8 @@ export interface Habit {
   name: string;
   description: string | null;
   archived: boolean;
+  targetDays?: number;
+  startDate?: string | null;
   owner_ID: string;
   createdAt?: string;
   modifiedAt?: string;

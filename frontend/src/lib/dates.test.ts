@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { formatDate, getTodayDate, getWeekProgress } from "./dates";
+import {
+  addDays,
+  daysBetween,
+  formatDate,
+  getTodayDate,
+  getWeekProgress,
+} from "./dates";
 
 describe("getTodayDate", () => {
   it("uses the app time zone, not the UTC date", () => {
@@ -48,5 +54,26 @@ describe("getWeekProgress", () => {
       endDate: "2026-12-14",
       daysElapsed: 1,
     });
+  });
+});
+
+describe("addDays", () => {
+  it("adds and subtracts across month and year boundaries", () => {
+    expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(addDays("2026-12-11", 0)).toBe("2026-12-11");
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts whole days, signed", () => {
+    expect(daysBetween("2026-12-01", "2026-12-11")).toBe(10);
+    expect(daysBetween("2026-12-11", "2026-12-01")).toBe(-10);
+    expect(daysBetween("2026-12-11", "2026-12-11")).toBe(0);
+  });
+
+  it("is not thrown off by daylight saving changes", () => {
+    expect(daysBetween("2026-03-28", "2026-03-30")).toBe(2);
+    expect(daysBetween("2026-10-24", "2026-10-26")).toBe(2);
   });
 });
