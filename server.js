@@ -21,4 +21,12 @@ cds.on("bootstrap", (app) => {
   });
 });
 
+cds.on("served", async () => {
+  try {
+    await SELECT.one.from("habitSync.User");
+  } catch {
+    await cds.deploy(await cds.load("*")).to(cds.db);
+  }
+});
+
 module.exports = cds.server;
