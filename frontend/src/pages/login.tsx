@@ -1,23 +1,51 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { CalendarCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { createApi } from "@/lib/api";
+import type { ODataResponse, User } from "@/types/odata";
 
 export default function LoginPage() {
   const { setUsername } = useAuth();
   const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = input.trim().toLowerCase();
     if (!trimmed) {
       setError("Username is required");
       return;
     }
-    setUsername(trimmed);
-    navigate("/");
+    if (!/^[a-z0-9][a-z0-9._-]{1,29}$/.test(trimmed)) {
+      setError(
+        "Use 2-30 letters, numbers, dots, dashes or underscores (no spaces).",
+      );
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const api = createApi(trimmed);
+      const email = `${trimmed}@example.com`;
+      const existing = await api.get<ODataResponse<User>>(
+        `/Users?$filter=email eq '${email}'`,
+      );
+      if (existing.value.length === 0) {
+        await api.post("/Users", {
+          name: trimmed.charAt(0).toUpperCase() + trimmed.slice(1),
+          email,
+        });
+      }
+      setUsername(trimmed);
+      navigate(from, { replace: true });
+    } catch {
+      setError("Could not sign in. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -64,7 +92,8 @@ export default function LoginPage() {
           </div>
           <button
             type="submit"
-            className="w-full rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+            disabled={submitting}
+            className="w-full rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all disabled:opacity-60 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
           >
             Sign in
           </button>

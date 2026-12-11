@@ -1,4 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme";
@@ -17,18 +23,23 @@ const queryClient = new QueryClient({
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { username } = useAuth();
-  if (!username) return <Navigate to="/login" replace />;
+  const location = useLocation();
+  if (!username) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
   return <>{children}</>;
 }
 
 function AppRoutes() {
   const { username } = useAuth();
+  const from =
+    (useLocation().state as { from?: string } | null)?.from ?? "/";
 
   return (
     <Routes>
       <Route
         path="/login"
-        element={username ? <Navigate to="/" replace /> : <LoginPage />}
+        element={username ? <Navigate to={from} replace /> : <LoginPage />}
       />
       <Route
         path="/invite/:token"
@@ -46,6 +57,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

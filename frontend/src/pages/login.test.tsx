@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LoginPage from "./login";
 import { renderWithProviders } from "@/test/helpers";
+import { server } from "@/test/mocks/server";
+import { http, HttpResponse } from "msw";
 
 describe("LoginPage", () => {
   it("renders login form", () => {
@@ -30,7 +32,9 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText(/username/i), "bob");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
-    expect(localStorage.getItem("habitsync_user")).toBe("bob");
+    await waitFor(() =>
+      expect(localStorage.getItem("habitsync_user")).toBe("bob"),
+    );
   });
 
   it("trims and lowercases username", async () => {
@@ -40,7 +44,9 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText(/username/i), "  BOB  ");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
-    expect(localStorage.getItem("habitsync_user")).toBe("bob");
+    await waitFor(() =>
+      expect(localStorage.getItem("habitsync_user")).toBe("bob"),
+    );
   });
 
   it("clears error when user starts typing", async () => {
@@ -52,5 +58,37 @@ describe("LoginPage", () => {
 
     await user.type(screen.getByLabelText(/username/i), "a");
     expect(screen.queryByText(/username is required/i)).not.toBeInTheDocument();
+  });
+
+  it("creates the user profile on first sign-in", async () => {
+    let created: unknown = null;
+    server.use(
+      http.get("/odata/v4/catalog/Users", () => HttpResponse.json({ value: [] })),
+      http.post("/odata/v4/catalog/Users", async ({ request }) => {
+        created = await request.json();
+        return HttpResponse.json(created);
+      }),
+    );
+    renderWithProviders(<LoginPage />, { initialEntries: ["/login"] });
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText(/username/i), "newbie");
+    await user.click(screen.getByRole("button", { name: /sign in/i }));
+
+    await waitFor(() =>
+      expect(localStorage.getItem("habitsync_user")).toBe("newbie"),
+    );
+    expect(created).toEqual({ name: "Newbie", email: "newbie@example.com" });
+  });
+
+  it("rejects usernames with unsafe characters", async () => {
+    renderWithProviders(<LoginPage />, { initialEntries: ["/login"] });
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText(/username/i), "o'brien");
+    await user.click(screen.getByRole("button", { name: /sign in/i }));
+
+    expect(screen.getByText(/no spaces/i)).toBeInTheDocument();
+    expect(localStorage.getItem("habitsync_user")).toBeNull();
   });
 });
