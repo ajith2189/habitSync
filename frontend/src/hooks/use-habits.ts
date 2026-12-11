@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth-context";
+import { getTodayDate, getWeekProgress } from "@/lib/dates";
 import type {
   Completion,
   Habit,
@@ -43,15 +44,6 @@ export function useHabitStats(habitId: string) {
     queryFn: () => api.post<HabitStats>("/getHabitStats", { habit_ID: habitId }),
     enabled: !!username && !!habitId,
   });
-}
-
-export function getTodayDate(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
 }
 
 export function useTodayCompletions() {
@@ -105,17 +97,7 @@ export function useWeeklyUserCompletions() {
   const { api, username } = useAuth();
   const { data: user } = useCurrentUser();
 
-  const now = new Date();
-  const dayOfWeek = now.getDay();
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
-  const startDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(startOfWeek);
-  const endDate = getTodayDate();
+  const { startDate, endDate } = getWeekProgress();
 
   return useQuery({
     queryKey: ["weekCompletions", username, startDate],

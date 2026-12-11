@@ -18,6 +18,7 @@ import HabitDetailDialog from "@/components/habit-detail-dialog";
 import ShareHabitModal from "@/components/share-habit-modal";
 import FloatingActionButton from "@/components/floating-action-button";
 import Avatar from "@/components/avatar";
+import { getWeekProgress } from "@/lib/dates";
 import type { User } from "@/types/odata";
 
 function getGreeting(): string {
@@ -96,9 +97,7 @@ export default function DashboardPage() {
 
   const weeklyPercentage = useMemo(() => {
     if (!weeklyCompletions || !habits || habits.length === 0) return 0;
-    const now = new Date();
-    const dayOfWeek = now.getDay();
-    const daysElapsed = dayOfWeek === 0 ? 7 : dayOfWeek;
+    const { daysElapsed } = getWeekProgress();
     const maxCompletions = habits.length * daysElapsed;
     if (maxCompletions === 0) return 0;
     return Math.min((weeklyCompletions.length / maxCompletions) * 100, 100);
