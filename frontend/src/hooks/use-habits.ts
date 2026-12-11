@@ -174,6 +174,23 @@ export function useDeleteHabit() {
   });
 }
 
+export function useRemoveMember() {
+  const { api } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (membershipId: string) =>
+      api.delete(`/HabitMembers(${membershipId})`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["habits"] });
+      queryClient.invalidateQueries({ queryKey: ["habitMembers"] });
+      queryClient.invalidateQueries({ queryKey: ["allMembers"] });
+      queryClient.invalidateQueries({ queryKey: ["habitStats"] });
+      queryClient.invalidateQueries({ queryKey: ["allCompletions"] });
+    },
+  });
+}
+
 export function useHabitMembers(habitId: string | undefined) {
   const { api, username } = useAuth();
   return useQuery({

@@ -15,12 +15,13 @@ import {
   useHabitInvitations,
   useHabitMembers,
   usePartnerCompletions,
+  useRemoveMember,
   useUpdateHabit,
   useUsers,
 } from "@/hooks/use-habits";
 import { cn } from "@/lib/utils";
 import Avatar from "./avatar";
-import type { Habit } from "@/types/odata";
+import type { Habit, HabitMember } from "@/types/odata";
 
 export default function HabitDetailDialog({
   habit,
@@ -37,6 +38,7 @@ export default function HabitDetailDialog({
   const updateHabit = useUpdateHabit();
   const deleteHabit = useDeleteHabit();
   const createInvitation = useCreateInvitation();
+  const removeMember = useRemoveMember();
 
   const isOwner = currentUser?.ID === habit.owner_ID;
   const [editing, setEditing] = useState(false);
@@ -44,6 +46,7 @@ export default function HabitDetailDialog({
   const [description, setDescription] = useState(habit.description ?? "");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmMemberId, setConfirmMemberId] = useState<string | null>(null);
 
   const userMap = new Map(users?.map((u) => [u.ID, u]) ?? []);
   const completedUserIds = new Set(
@@ -85,6 +88,19 @@ export default function HabitDetailDialog({
     await navigator.clipboard.writeText(url);
     setCopiedToken(token);
     setTimeout(() => setCopiedToken(null), 2000);
+  };
+
+  const canRemove = (m: HabitMember) =>
+    m.user_ID !== habit.owner_ID &&
+    (isOwner || m.user_ID === currentUser?.ID);
+
+  const handleRemoveMember = (m: HabitMember) => {
+    removeMember.mutate(m.ID, {
+      onSuccess: () => {
+        setConfirmMemberId(null);
+        if (m.user_ID === currentUser?.ID) onClose();
+      },
+    });
   };
 
   return (
@@ -171,6 +187,7 @@ export default function HabitDetailDialog({
             {members?.map((m) => {
               const user = userMap.get(m.user_ID);
               const doneToday = completedUserIds.has(m.user_ID);
+              const action = m.user_ID === currentUser?.ID ? "Leave" : "Remove";
               return (
                 <div
                   key={m.ID}
@@ -187,15 +204,44 @@ export default function HabitDetailDialog({
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    {doneToday ? (
-                      <span className="flex items-center gap-1 text-xs font-medium text-success">
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                        Done
-                      </span>
-                    ) : (
-                      <span className="text-xs text-text-muted">Pending</span>
-                    )}
+                  <div className="flex items-center gap-3">
+                    {canRemove(m) &&
+                      (confirmMemberId === m.ID ? (
+                        <span className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleRemoveMember(m)}
+                            disabled={removeMember.isPending}
+                            aria-label={`Confirm ${action} ${user?.name ?? "member"}`}
+                            className="rounded-lg bg-destructive px-2.5 py-1 text-xs font-semibold text-white hover:bg-destructive/90 disabled:opacity-50"
+                          >
+                            {removeMember.isPending ? "..." : "Confirm"}
+                          </button>
+                          <button
+                            onClick={() => setConfirmMemberId(null)}
+                            className="text-xs text-text-muted hover:text-foreground"
+                          >
+                            Cancel
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmMemberId(m.ID)}
+                          aria-label={`${action} ${user?.name ?? "member"}`}
+                          className="text-xs font-medium text-destructive hover:underline"
+                        >
+                          {action}
+                        </button>
+                      ))}
+                    <div className="flex items-center gap-1.5">
+                      {doneToday ? (
+                        <span className="flex items-center gap-1 text-xs font-medium text-success">
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                          Done
+                        </span>
+                      ) : (
+                        <span className="text-xs text-text-muted">Pending</span>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -302,9 +348,9 @@ export default function HabitDetailDialog({
           </div>
         )}
 
-        {(updateHabit.error || deleteHabit.error) && (
+        {(updateHabit.error || deleteHabit.error || removeMember.error) && (
           <p className="mt-3 text-sm text-destructive">
-            {(updateHabit.error || deleteHabit.error)?.message}
+            {(updateHabit.error || deleteHabit.error || removeMember.error)?.message}
           </p>
         )}
       </div>

@@ -61,11 +61,11 @@ describe("LoginPage", () => {
   });
 
   it("creates the user profile on first sign-in", async () => {
-    let created: unknown = null;
+    let created: Record<string, unknown> | null = null;
     server.use(
       http.get("/odata/v4/catalog/Users", () => HttpResponse.json({ value: [] })),
       http.post("/odata/v4/catalog/Users", async ({ request }) => {
-        created = await request.json();
+        created = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json(created);
       }),
     );
