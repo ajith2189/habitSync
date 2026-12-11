@@ -1,6 +1,7 @@
 const cds = require("@sap/cds");
 const crypto = require("crypto");
 const { getCurrentUser } = require("./lib/auth");
+const { today: getToday } = require("./lib/dates");
 
 module.exports = class CatalogService extends cds.ApplicationService {
   async init() {
@@ -339,12 +340,7 @@ module.exports = class CatalogService extends cds.ApplicationService {
         return req.reject(403, "You are not a member of this habit");
       }
 
-      const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Europe/Berlin",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(new Date());
+      const today = getToday();
 
       const completion = await SELECT.one
         .from("habitSync.Completion")
@@ -398,12 +394,7 @@ module.exports = class CatalogService extends cds.ApplicationService {
         return req.reject(404, "Habit not found");
       }
 
-      const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Europe/Berlin",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(new Date());
+      const today = getToday();
 
       const completions = await SELECT.from("habitSync.Completion")
         .columns("date")

@@ -106,7 +106,7 @@ npm test    # Jest + @cap-js/cds-test, runs against in-memory SQLite ([test] pro
 ## Known Outstanding Issues
 
 ### Still open
-- Timezone hardcoded to `Europe/Berlin` in `habitCompletion` and `getHabitStats`.
+- One app-wide timezone (default `Europe/Berlin`), not per user. Set `APP_TIMEZONE` (backend, `srv/lib/dates.js`) and `VITE_APP_TIMEZONE` (frontend build, `frontend/src/lib/dates.ts`) to the same value.
 - CAP mock-auth trusts any Basic Auth username without password verification. Real user isolation requires XSUAA/identity provider on BTP.
 - No CI/CD, no deployment config (`mta.yaml`, `xs-security.json`), no linting, no TypeScript.
 - Database schema changes (Phase 4) have not been migrated to `db.sqlite` — run `cds deploy --to sqlite` to apply. Backup exists at `db.sqlite.backup`.
