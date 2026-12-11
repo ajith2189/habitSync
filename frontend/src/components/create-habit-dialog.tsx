@@ -124,6 +124,7 @@ export default function CreateHabitDialog({
               Habit Name
             </label>
             <input
+              maxLength={200}
               id="habit-name"
               type="text"
               value={name}
@@ -146,6 +147,7 @@ export default function CreateHabitDialog({
               </span>
             </label>
             <textarea
+              maxLength={1000}
               id="habit-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}

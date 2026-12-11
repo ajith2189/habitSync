@@ -111,12 +111,14 @@ export default function HabitDetailDialog({
         {editing ? (
           <div className="space-y-3">
             <input
+              maxLength={200}
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="block w-full rounded-2xl border border-input bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <textarea
+              maxLength={1000}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
