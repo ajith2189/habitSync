@@ -1,0 +1,28 @@
+services:
+  habitsync:
+    build: ..
+    restart: unless-stopped
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?run deploy/setup-vm.sh}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Berlin}
+    volumes:
+      - habitsync-data:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [habitsync]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?run deploy/setup-vm.sh}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  habitsync-data:
+  caddy-data:
+  caddy-config:
