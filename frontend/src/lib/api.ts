@@ -124,3 +124,27 @@ export async function authRequest(
   }
   return body as Session;
 }
+
+export async function changePassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<Session> {
+  const response = await fetch("/auth/change-password", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new AuthError(
+      response.status,
+      body.error ?? `HTTP ${response.status}`,
+      body.code,
+    );
+  }
+  return body as Session;
+}

@@ -11,6 +11,8 @@ import { ThemeProvider } from "@/lib/theme";
 import DashboardPage from "@/pages/dashboard";
 import InvitePage from "@/pages/invite";
 import LoginPage from "@/pages/login";
+import AnalyticsPage from "@/pages/analytics";
+import SettingsPage from "@/pages/settings";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +56,22 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/analytics"
+        element={
+          <ProtectedRoute>
+            <AnalyticsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
           </ProtectedRoute>
         }
       />

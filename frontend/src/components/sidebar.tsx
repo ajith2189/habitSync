@@ -1,7 +1,7 @@
 import { Home, Link2, BarChart3, Settings, CalendarCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type NavItem = "dashboard" | "share" | "analytics" | "settings";
+export type NavItem = "dashboard" | "share" | "analytics" | "settings";
 
 interface SidebarProps {
   active?: NavItem;
@@ -11,8 +11,8 @@ interface SidebarProps {
 const NAV_ITEMS: { id: NavItem; label: string; icon: typeof Home; enabled: boolean }[] = [
   { id: "dashboard", label: "Dashboard", icon: Home, enabled: true },
   { id: "share", label: "Share Habit", icon: Link2, enabled: true },
-  { id: "analytics", label: "Analytics", icon: BarChart3, enabled: false },
-  { id: "settings", label: "Settings", icon: Settings, enabled: false },
+  { id: "analytics", label: "Analytics", icon: BarChart3, enabled: true },
+  { id: "settings", label: "Settings", icon: Settings, enabled: true },
 ];
 
 export default function Sidebar({ active = "dashboard", onNavigate }: SidebarProps) {

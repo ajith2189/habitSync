@@ -1,7 +1,7 @@
 const cds = require("@sap/cds");
 const { hashPassword, verifyPassword, passwordProblem } = require("./passwords");
 const { createToken } = require("./sessions");
-const { USERNAME_RE, findUser, emailFor } = require("./password-auth");
+const { USERNAME_RE, findUser, emailFor, authenticate } = require("./password-auth");
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 10;
@@ -116,6 +116,35 @@ function register(app) {
             }
             const { hash, salt } = await hashPassword(password);
             await UPDATE("habitSync.User").set({ passwordHash: hash, passwordSalt: salt }).where({ ID: user.ID, passwordHash: null });
+            res.json(session({ ...user, passwordSalt: salt }, username));
+        } catch (err) {
+            next(err);
+        }
+    });
+
+    // Signed-in users change their own password. The new salt invalidates every
+    // older token, so the response carries a fresh session for this device.
+    router.post("/change-password", async (req, res, next) => {
+        try {
+            const header = req.headers.authorization;
+            const username = header ? await authenticate(header) : null;
+            if (!username) return res.status(401).json({ error: "Please sign in again." });
+
+            const { currentPassword, newPassword } = req.body ?? {};
+            const problem = passwordProblem(newPassword);
+            if (problem) return res.status(400).json({ error: problem });
+
+            const key = throttleKey(req, username);
+            if (limited(key)) return res.status(429).json({ error: "Too many attempts. Try again later." });
+
+            const user = await findUser(username);
+            if (!(await verifyPassword(currentPassword, user.passwordHash, user.passwordSalt))) {
+                recordFailure(key);
+                return res.status(403).json({ error: "Your current password is wrong." });
+            }
+            const { hash, salt } = await hashPassword(newPassword);
+            await UPDATE("habitSync.User").set({ passwordHash: hash, passwordSalt: salt }).where({ ID: user.ID });
+            clearFailures(key);
             res.json(session({ ...user, passwordSalt: salt }, username));
         } catch (err) {
             next(err);

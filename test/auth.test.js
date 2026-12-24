@@ -120,6 +120,25 @@ describe("password auth over HTTP", () => {
     expect(again.status).toBe(403);
   });
 
+  it("changes the password, ends old sessions and keeps the new one", async () => {
+    const reg = await POST("/auth/register", { username: "kim", password: "swordfish1" }, ok);
+    const old = reg.data.token;
+
+    const wrong = await POST("/auth/change-password", { currentPassword: "nope-nope", newPassword: "another-pass1" }, bearer(old));
+    expect(wrong.status).toBe(403);
+    const weak = await POST("/auth/change-password", { currentPassword: "swordfish1", newPassword: "short" }, bearer(old));
+    expect(weak.status).toBe(400);
+    const anon = await POST("/auth/change-password", { currentPassword: "swordfish1", newPassword: "another-pass1" }, ok);
+    expect(anon.status).toBe(401);
+
+    const changed = await POST("/auth/change-password", { currentPassword: "swordfish1", newPassword: "another-pass1" }, bearer(old));
+    expect(changed.status).toBe(200);
+    expect((await GET("/odata/v4/catalog/Users", bearer(old))).status).toBe(401);
+    expect((await GET("/odata/v4/catalog/Users", bearer(changed.data.token))).status).toBe(200);
+    expect((await POST("/auth/login", { username: "kim", password: "swordfish1" }, ok)).status).toBe(401);
+    expect((await POST("/auth/login", { username: "kim", password: "another-pass1" }, ok)).status).toBe(200);
+  });
+
   it("throttles repeated failures", async () => {
     await POST("/auth/register", { username: "jack", password: "swordfish1" }, ok);
     let last;

@@ -42,6 +42,8 @@ real apps vary, so treat each one as a hypothesis to watch, not a fact.
 | Warm paper background with a forest-green primary instead of lavender | **Colour associations** (green reads as growth and progress; warm neutrals feel calmer than stark white or generic purple) | Palette tokens in `index.css`, used by every component | Low contrast: text and primary-on-white were chosen to pass WCAG AA |
 | A working dark theme, with the same hues and lower light | **Comfort and user control** (people check in at night; a bright screen is a reason to skip it) | The existing theme toggle now changes the whole app | Dark mode that only half applies, so every colour is a token |
 | Reduced-motion users get no animation | **Accessibility** (motion can cause discomfort) | `prefers-reduced-motion` rule in `index.css` | Animations that carry information; none do |
+| Analytics shows your own 30-day bars and "days active %", not a score or rank | **Self-monitoring** (seeing your own pattern is the strongest low-cost nudge) and **non-judgemental feedback** | Daily bar chart, four plain tiles, per-habit progress bar with streaks | Comparing with the partner or showing red "failed" days; empty days are a quiet grey bar, never red |
+| Settings keeps account tasks (password, theme, sign out) on one calm page | **User control** and **error prevention** (people trust an app they can secure and adjust themselves) | Cards for Profile, Appearance, Password, Session; password change asks for the current password | Accidental lock-out: the form validates before sending and the response keeps this device signed in |
 
 ## Known trade-offs
 

@@ -9,6 +9,7 @@ import { createApi, type Api } from "./api";
 
 interface AuthState {
   username: string;
+  token: string;
   api: Api;
   setUsername: (username: string, token?: string) => void;
 }
@@ -47,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <AuthContext value={{ username, api, setUsername: handleSetUsername }}>
+    <AuthContext value={{ username, token, api, setUsername: handleSetUsername }}>
       {children}
     </AuthContext>
   );

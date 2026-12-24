@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth-context";
@@ -11,7 +12,7 @@ import {
   useUsers,
   useWeeklyUserCompletions,
 } from "@/hooks/use-habits";
-import Sidebar, { MobileNav } from "@/components/sidebar";
+import Sidebar, { MobileNav, type NavItem } from "@/components/sidebar";
 import OverallProgressCard from "@/components/overall-progress-card";
 import HabitCard from "@/components/habit-card";
 import CreateHabitDialog from "@/components/create-habit-dialog";
@@ -111,10 +112,23 @@ export default function DashboardPage() {
     setUsername("");
   };
 
-  const handleNav = (item: "dashboard" | "share" | "analytics" | "settings") => {
-    if (item === "share" && habits && habits.length > 0) {
+  const navigate = useNavigate();
+  const openShareRequested = (
+    useLocation().state as { openShare?: boolean } | null
+  )?.openShare;
+
+  // "Share Habit" in the sidebar of another page lands here and opens the modal.
+  useEffect(() => {
+    if (openShareRequested && habits && habits.length > 0) {
       setShowShare(true);
+      navigate("/", { replace: true, state: null });
     }
+  }, [openShareRequested, habits, navigate]);
+
+  const handleNav = (item: NavItem) => {
+    if (item === "share" && habits && habits.length > 0) setShowShare(true);
+    if (item === "analytics") navigate("/analytics");
+    if (item === "settings") navigate("/settings");
   };
 
   const firstName = currentUser?.name?.split(" ")[0] ?? username;

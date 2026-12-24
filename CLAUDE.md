@@ -47,7 +47,7 @@ docs/                    → Project documentation (mostly empty placeholders)
 
 ## Authentication
 
-Password auth with scrypt. `POST /auth/register|login|set-password` (`srv/lib/auth-routes.js`) issue an HMAC-signed session token (`srv/lib/sessions.js`, needs `SESSION_SECRET` in production); the CAP middleware (`srv/lib/password-auth.js`) accepts `Bearer <token>` or Basic with the real password. Password fields are excluded from the `Users` projection. Accounts created before passwords existed have no hash and claim one through `set-password` on first sign-in. Tests (`NODE_ENV=test`) keep CAP mocked auth; set `HABITSYNC_MOCK_AUTH=true` for password-free local development. Auth checked programmatically: `req.user.id` → email `{username}@example.com` → User entity lookup.
+Password auth with scrypt. `POST /auth/register|login|set-password|change-password` (`srv/lib/auth-routes.js`) issue an HMAC-signed session token (`srv/lib/sessions.js`, needs `SESSION_SECRET` in production); the CAP middleware (`srv/lib/password-auth.js`) accepts `Bearer <token>` or Basic with the real password. Password fields are excluded from the `Users` projection. Accounts created before passwords existed have no hash and claim one through `set-password` on first sign-in. Tests (`NODE_ENV=test`) keep CAP mocked auth; set `HABITSYNC_MOCK_AUTH=true` for password-free local development. Auth checked programmatically: `req.user.id` → email `{username}@example.com` → User entity lookup.
 
 ## Development Commands
 
