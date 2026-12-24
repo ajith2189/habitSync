@@ -14,6 +14,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/odata": "http://localhost:4004",
+      "/auth": "http://localhost:4004",
     },
   },
   test: {

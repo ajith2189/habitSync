@@ -23,6 +23,28 @@ describe("createApi", () => {
     );
   });
 
+  it("sends a Bearer token when the session has one", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ value: [] }), { status: 200 }),
+    );
+    await createApi("bob", "tok123").get("/Habits");
+    const [, init] = spy.mock.calls[0] as [string, RequestInit];
+    expect(init.headers).toEqual(
+      expect.objectContaining({ Authorization: "Bearer tok123" }),
+    );
+  });
+
+  it("signs out when a tokened request gets 401", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({}), { status: 401 }),
+    );
+    const onUnauthorized = vi.fn();
+    await expect(
+      createApi("bob", "tok123", onUnauthorized).get("/Habits"),
+    ).rejects.toBeInstanceOf(ApiError);
+    expect(onUnauthorized).toHaveBeenCalledOnce();
+  });
+
   it("throws ApiError on non-ok response", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ error: { message: "Not found" } }), {
