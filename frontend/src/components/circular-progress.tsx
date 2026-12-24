@@ -30,7 +30,7 @@ export default function CircularProgress({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#E9E7FF"
+          stroke="var(--color-border)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -38,7 +38,7 @@ export default function CircularProgress({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#6555F5"
+          stroke="var(--color-primary)"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}

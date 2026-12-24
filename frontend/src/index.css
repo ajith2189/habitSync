@@ -1,28 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #F7F6FF;
-  --color-foreground: #151638;
-  --color-card: #FFFFFF;
-  --color-card-foreground: #151638;
-  --color-primary: #6555F5;
+  --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  --color-background: #F5F2EA;
+  --color-foreground: #17251F;
+  --color-card: #FFFDF8;
+  --color-card-foreground: #17251F;
+  --color-primary: #1F6B50;
   --color-primary-foreground: #FFFFFF;
-  --color-secondary: #F0EEFF;
-  --color-secondary-foreground: #555D98;
-  --color-muted: #F0EEFF;
-  --color-muted-foreground: #555D98;
-  --color-accent: #E9E7FF;
-  --color-accent-foreground: #151638;
-  --color-destructive: #E66A79;
+  --color-secondary: #ECE8DC;
+  --color-secondary-foreground: #4A5A52;
+  --color-muted: #ECE8DC;
+  --color-muted-foreground: #5C6B63;
+  --color-accent: #E3EDE6;
+  --color-accent-foreground: #17251F;
+  --color-destructive: #C4503F;
   --color-destructive-foreground: #FFFFFF;
-  --color-border: #E9E7FF;
-  --color-input: #D8D5F0;
-  --color-ring: #6555F5;
-  --color-success: #22B573;
-  --color-pending: #C9CBE0;
-  --color-purple-secondary: #8275FF;
-  --color-text-muted: #9298B9;
+  --color-border: #E2DDCF;
+  --color-input: #CFC9B8;
+  --color-ring: #1F6B50;
+  --color-success: #2A9467;
+  --color-pending: #D6D1C2;
+  --color-purple-secondary: #3F8F72;
+  --color-text-muted: #7C8A82;
+  --color-warm: #D9962B;
   --radius: 0.75rem;
+}
+
+/* Dark theme: the toggle in theme.tsx adds .dark to <html>. Same hues, lower light. */
+.dark {
+  --color-background: #101A16;
+  --color-foreground: #EAF0EA;
+  --color-card: #17241E;
+  --color-card-foreground: #EAF0EA;
+  --color-primary: #4FB88C;
+  --color-primary-foreground: #08140F;
+  --color-secondary: #1F2E27;
+  --color-secondary-foreground: #A9BAB0;
+  --color-muted: #1F2E27;
+  --color-muted-foreground: #9DB0A5;
+  --color-accent: #1F3329;
+  --color-accent-foreground: #EAF0EA;
+  --color-destructive: #E2776A;
+  --color-border: #263830;
+  --color-input: #33473D;
+  --color-ring: #4FB88C;
+  --color-success: #4FB88C;
+  --color-pending: #2E3F36;
+  --color-purple-secondary: #6FCBA6;
+  --color-text-muted: #7F9488;
+  --color-warm: #E8AE47;
 }
 
 @layer base {
@@ -33,6 +60,10 @@
   ::file-selector-button {
     border-color: var(--color-border);
   }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
@@ -42,7 +73,7 @@
 
 @layer utilities {
   .glass {
-    background: rgba(255, 255, 255, 0.7);
+    background: color-mix(in srgb, var(--color-card) 75%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
@@ -66,4 +97,8 @@
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

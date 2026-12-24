@@ -20,7 +20,10 @@ function renderLogin() {
 describe("LoginPage", () => {
   it("renders the sign-in form", () => {
     renderLogin();
-    expect(screen.getByRole("heading", { name: /habitsync/i })).toBeInTheDocument();
+    expect(screen.getByText("HabitSync")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: /build the habit/i }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/username/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^sign in$/i })).toBeInTheDocument();

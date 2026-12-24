@@ -4,11 +4,11 @@ const COLORS = [
   "bg-primary",
   "bg-purple-secondary",
   "bg-success",
-  "bg-[#F59E0B]",
-  "bg-[#EC4899]",
-  "bg-[#06B6D4]",
-  "bg-[#8B5CF6]",
-  "bg-[#F97316]",
+  "bg-[#C9822A]",
+  "bg-[#B8527A]",
+  "bg-[#2F8A99]",
+  "bg-[#5E7F4F]",
+  "bg-[#C4603A]",
 ];
 
 function hashName(name: string): number {

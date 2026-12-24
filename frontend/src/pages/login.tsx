@@ -91,119 +91,161 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5">
-      <div
-        className="w-full max-w-sm space-y-8"
-        style={{ animation: "fade-in 0.4s ease-out" }}
-      >
-        <div className="text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary">
-            <CalendarCheck className="h-7 w-7 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Habit<span className="text-primary">Sync</span>
+    <div className="grid min-h-screen bg-background lg:grid-cols-2">
+      <section className="flex flex-col justify-between bg-primary px-6 py-10 text-primary-foreground sm:px-12 lg:px-16 lg:py-16">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+            <CalendarCheck className="h-5 w-5" />
+          </span>
+          <span className="font-display text-xl font-bold tracking-tight">
+            HabitSync
+          </span>
+        </div>
+
+        <div className="my-10 max-w-md lg:my-0">
+          <h1 className="font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
+            Build the habit. Together.
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Share. Track. Stay Accountable.
+          <p className="mt-5 text-base leading-relaxed text-white/80">
+            Pick one habit and invite a partner. Check in every day and you
+            both see the same chain grow.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          {mode === "claim" && (
-            <p className="rounded-2xl bg-primary/10 px-4 py-3 text-sm text-foreground">
-              Welcome back. Accounts now use a password. Choose one for{" "}
-              <strong>{input.trim().toLowerCase()}</strong> to keep your habits.
-            </p>
-          )}
-          <div>
-            <label
-              htmlFor="username"
-              className="mb-2 block text-sm font-medium text-foreground"
-            >
-              Username
-            </label>
-            <input
-              id="username"
-              type="text"
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                setError("");
-              }}
-              placeholder="e.g. bob"
-              autoFocus
-              autoComplete="username"
-              autoCapitalize="none"
-              readOnly={mode === "claim"}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm font-medium text-foreground"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setError("");
-              }}
-              placeholder={needsConfirm ? "At least 8 characters" : undefined}
-              autoComplete={needsConfirm ? "new-password" : "current-password"}
-              className={inputClass}
-            />
-          </div>
-          {needsConfirm && (
-            <div>
-              <label
-                htmlFor="confirm"
-                className="mb-2 block text-sm font-medium text-foreground"
-              >
-                Confirm password
-              </label>
-              <input
-                id="confirm"
-                type="password"
-                value={confirm}
-                onChange={(e) => {
-                  setConfirm(e.target.value);
-                  setError("");
-                }}
-                autoComplete="new-password"
-                className={inputClass}
-              />
-            </div>
-          )}
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all disabled:opacity-60 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+        <figure className="hidden max-w-md lg:block" aria-label="Example: two people, 14 of 21 days done">
+          <ChainSample label="You" done={14} />
+          <ChainSample label="Sam" done={12} />
+          <figcaption className="mt-3 text-xs text-white/60">
+            Example chain, day 14 of 21
+          </figcaption>
+        </figure>
+      </section>
+
+      <main className="flex items-center justify-center px-5 py-10">
+        <div
+          className="w-full max-w-sm space-y-8"
+          style={{ animation: "fade-in 0.4s ease-out" }}
+        >
+          <h2 className="font-display text-2xl font-bold">
+            {mode === "signup"
+              ? "Create your account"
+              : mode === "claim"
+                ? "Set a password"
+                : "Welcome back"}
+          </h2>
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      {mode === "claim" && (
+        <p className="rounded-2xl bg-primary/10 px-4 py-3 text-sm text-foreground">
+          Welcome back. Accounts now use a password. Choose one for{" "}
+          <strong>{input.trim().toLowerCase()}</strong> to keep your habits.
+        </p>
+      )}
+      <div>
+        <label
+          htmlFor="username"
+          className="mb-2 block text-sm font-medium text-foreground"
+        >
+          Username
+        </label>
+        <input
+          id="username"
+          type="text"
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value);
+            setError("");
+          }}
+          placeholder="e.g. bob"
+          autoFocus
+          autoComplete="username"
+          autoCapitalize="none"
+          readOnly={mode === "claim"}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label
+          htmlFor="password"
+          className="mb-2 block text-sm font-medium text-foreground"
+        >
+          Password
+        </label>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setError("");
+          }}
+          placeholder={needsConfirm ? "At least 8 characters" : undefined}
+          autoComplete={needsConfirm ? "new-password" : "current-password"}
+          className={inputClass}
+        />
+      </div>
+      {needsConfirm && (
+        <div>
+          <label
+            htmlFor="confirm"
+            className="mb-2 block text-sm font-medium text-foreground"
           >
-            {COPY[mode].button}
+            Confirm password
+          </label>
+          <input
+            id="confirm"
+            type="password"
+            value={confirm}
+            onChange={(e) => {
+              setConfirm(e.target.value);
+              setError("");
+            }}
+            autoComplete="new-password"
+            className={inputClass}
+          />
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all disabled:opacity-60 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+      >
+        {COPY[mode].button}
+      </button>
+      {mode !== "claim" && (
+        <p className="text-center text-sm text-text-muted">
+          {COPY[mode].hint}{" "}
+          <button
+            type="button"
+            onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
+            className="font-semibold text-primary hover:underline"
+          >
+            {mode === "signin" ? "Create an account" : "Sign in"}
           </button>
-          {mode !== "claim" && (
-            <p className="text-center text-sm text-text-muted">
-              {COPY[mode].hint}{" "}
-              <button
-                type="button"
-                onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
-                className="font-semibold text-primary hover:underline"
-              >
-                {mode === "signin" ? "Create an account" : "Sign in"}
-              </button>
-            </p>
-          )}
-        </form>
+        </p>
+      )}
+    </form>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function ChainSample({ label, done }: { label: string; done: number }) {
+  return (
+    <div className="mb-3 flex items-center gap-3">
+      <span className="w-10 text-sm text-white/80">{label}</span>
+      <div className="flex flex-1 gap-1" aria-hidden="true">
+        {Array.from({ length: 21 }, (_, i) => (
+          <span
+            key={i}
+            className={`h-5 flex-1 rounded-[5px] ${i < done ? "bg-white" : "bg-white/20"}`}
+          />
+        ))}
       </div>
     </div>
   );
