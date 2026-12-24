@@ -19,7 +19,7 @@ Compose: the app plus Caddy, which gets a free HTTPS certificate automatically.
 ```bash
 cd habitSync && git pull && cd deploy && sudo docker compose up -d --build
 ```
-The container runs `cds deploy` on start, which migrates the database and keeps rows.
+The database is created on first start only and is never recreated, so updates keep all data. If a release changes `db/schema.cds`, run `deploy/backup.sh` first and add the new columns by hand (`ALTER TABLE`) before updating; ask Claude to prepare the SQL.
 
 ## Backups
 `deploy/backup.sh` copies the database to `~/habitsync-backups` (keeps 14). Cron: `0 3 * * * ~/habitSync/deploy/backup.sh`.
