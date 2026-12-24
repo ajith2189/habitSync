@@ -2,6 +2,7 @@ const cds = require("@sap/cds");
 const path = require("path");
 
 cds.on("bootstrap", (app) => {
+  require("./srv/lib/auth-routes").register(app);
   const express = require("express");
   const distDir = path.join(__dirname, "frontend", "dist");
 

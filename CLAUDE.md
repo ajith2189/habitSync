@@ -47,7 +47,7 @@ docs/                    → Project documentation (mostly empty placeholders)
 
 ## Authentication
 
-CAP mock-auth in development. No CDS `@requires`/`@restrict` annotations. Auth checked programmatically: `req.user.id` → email `{username}@example.com` → User entity lookup. Frontend hardcodes user "bob" with Basic Auth.
+Password auth with scrypt. `POST /auth/register|login|set-password` (`srv/lib/auth-routes.js`) issue an HMAC-signed session token (`srv/lib/sessions.js`, needs `SESSION_SECRET` in production); the CAP middleware (`srv/lib/password-auth.js`) accepts `Bearer <token>` or Basic with the real password. Password fields are excluded from the `Users` projection. Accounts created before passwords existed have no hash and claim one through `set-password` on first sign-in. Tests (`NODE_ENV=test`) keep CAP mocked auth; set `HABITSYNC_MOCK_AUTH=true` for password-free local development. Auth checked programmatically: `req.user.id` → email `{username}@example.com` → User entity lookup.
 
 ## Development Commands
 
@@ -110,8 +110,8 @@ npm test    # Jest + @cap-js/cds-test, runs against in-memory SQLite ([test] pro
 
 ### Still open
 - One app-wide timezone (default `Europe/Berlin`), not per user. Set `APP_TIMEZONE` (backend, `srv/lib/dates.js`) and `VITE_APP_TIMEZONE` (frontend build, `frontend/src/lib/dates.ts`) to the same value.
-- CAP mock-auth trusts any Basic Auth username without password verification. Real user isolation requires XSUAA/identity provider on BTP.
-- No CI/CD, no deployment config (`mta.yaml`, `xs-security.json`), no linting, no TypeScript.
+- No password reset or email verification (no email service). A legacy account without a password can be claimed by whoever signs in first.
+- No CI/CD, no linting. Deployment: Docker + Caddy on a VM, see `docs/DEPLOYMENT.md`.
 - Database schema changes (Phase 4) have not been migrated to `db.sqlite` — run `cds deploy --to sqlite` to apply. Backup exists at `db.sqlite.backup`.
 
 ### Resolved

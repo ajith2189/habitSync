@@ -46,6 +46,9 @@
         "credentials": {
           "database": "db.sqlite"
         }
+      },
+      "auth": {
+        "impl": "srv/lib/password-auth.js"
       }
     },
     "[test]": {
@@ -73,7 +76,7 @@
           }
         },
         "auth": {
-          "kind": "mocked"
+          "impl": "srv/lib/password-auth.js"
         }
       }
     }

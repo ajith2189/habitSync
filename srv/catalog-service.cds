@@ -3,7 +3,7 @@ using {habitSync} from '../db/schema';
 @requires: 'authenticated-user'
 service CatalogService {
 
-    entity Users        as projection on habitSync.User;
+    entity Users        as projection on habitSync.User excluding { passwordHash, passwordSalt };
     entity Habits       as projection on habitSync.Habit;
     entity HabitMembers as projection on habitSync.HabitMember;
     entity Invitations  as projection on habitSync.Invitation;

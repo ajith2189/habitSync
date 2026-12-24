@@ -13,6 +13,9 @@ entity User : managed {
     key ID    : UUID;
         name  : String(100)  @mandatory;
         email : String(254)  @mandatory @assert.unique;
+        // Never exposed by CatalogService (see srv/catalog-service.cds)
+        passwordHash : String(128);
+        passwordSalt : String(32);
 }
 
 entity Habit : managed {
